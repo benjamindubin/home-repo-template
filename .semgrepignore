@@ -1,0 +1,4 @@
+# Paths Semgrep skips when script/check scans the whole repository. This file replaces Semgrep's built-in
+# ignore list, which would skip test/. Installed packages are not this repository's code.
+node_modules/
+.test-cache/

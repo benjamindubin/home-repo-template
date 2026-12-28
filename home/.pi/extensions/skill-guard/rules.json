@@ -1,0 +1,9 @@
+{
+  "rules": [
+    { "name": "AGENTS.md", "is": "the instructions every session reads", "skills": ["writing-for-agents"] },
+    { "name": "SKILL.md", "is": "a skill", "skills": ["writing-for-agents", "skill-writing"] },
+    { "folder": ".pi/skills", "ending": ".md", "is": "part of a skill", "skills": ["writing-for-agents"] },
+    { "folder": ".pi/extensions", "is": "a hook", "skills": ["hook-writing"] }
+  ],
+  "message": "This edit did not run and changed nothing. {file} is {is}. First read {skills} completely with the read tool, then make the edit again. If a file cannot be read, tell the person. The skill-guard extension in this home asks for this. To switch it off, the person adds \"-extensions/skill-guard/index.ts\" to \"extensions\" in .pi/settings.json, or runs pi config --local."
+}

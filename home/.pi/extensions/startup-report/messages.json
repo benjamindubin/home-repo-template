@@ -1,0 +1,12 @@
+{
+  "title": "HOME",
+  "fine": "all in order",
+  "not_set_up": "This home is not filled in yet. Type /skill:set-up-home.",
+  "unsaved": "{count} not saved in Git yet. Ask Pi to save your changes.",
+  "not_pushed": "{count} not in the online copy yet. Ask Pi to send your changes.",
+  "not_linked": "Git cannot compare this home with its online copy. Ask Pi to connect the two.",
+  "no_command": "The program {name} is not installed, or Pi cannot find it.",
+  "no_folder": "The folder {name} is not there, or Pi cannot open it.",
+  "check_failed": "{name} did not answer as expected. Ask Pi to look into it.",
+  "bad_checks": "The list of checks cannot be read: .pi/extensions/startup-report/checks.json. Ask Pi to repair it."
+}

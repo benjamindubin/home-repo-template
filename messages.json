@@ -1,0 +1,15 @@
+{
+  "usage": "Usage: script/setup <folder>\n       script/setup --check [<folder>]\n       script/setup --uninstall\n       script/setup --help\n\nCreates a home repository in a new or empty folder. --check compares a home with this version and changes nothing.\n",
+  "created": "Your home is ready in {folder}.\n\nNext:\n  1. Look through its files.\n  2. Start Pi there:  cd {quoted} && pi\n  3. Trust the folder when Pi asks.\n  4. Type /skill:set-up-home\n",
+  "no_commit": "\nGit made no first commit. This is usually because it does not know your name and email yet. Set them, then run this in the folder:\n  git add -A && git commit -m \"Start my home\"\n",
+  "no_git": "Setup needs Git, and could not start a repository in {folder}: {detail}\n",
+  "not_empty": "{folder} is not empty, so setup changed nothing. Choose a new or empty folder.\n",
+  "not_folder": "{folder} is a file or a link that leads nowhere, so setup changed nothing. Choose a new or empty folder.\n",
+  "failed": "Setup could not finish in {folder}: {detail}\n",
+  "check_same": "The template's files in {folder} match version {version}.\n",
+  "check_changed": "changed:  {file}\n",
+  "check_missing": "missing:  {file}\n",
+  "check_differs": "\nTemplate files in {folder} that differ from version {version}: {count}. A difference can be your own change. To see one:\n  diff {quotedSource}/<file> {quotedFolder}/<file>\n",
+  "check_no_home": "There is no home from this template in {folder}.\n",
+  "nothing_installed": "Setup puts nothing outside the homes it creates, so there is nothing to remove. To stop using a home, stop starting Pi in its folder. The folder is yours to keep or delete.\n"
+}

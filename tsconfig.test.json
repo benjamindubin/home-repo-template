@@ -1,0 +1,6 @@
+{
+  // The tests, checked as in tsconfig.mjs.json but without null checks: a test asserts a value before it uses it.
+  "extends": "./tsconfig.mjs.json",
+  "compilerOptions": { "strictNullChecks": false },
+  "include": ["test/**/*.mjs"]
+}

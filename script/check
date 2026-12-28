@@ -1,0 +1,44 @@
+#!/bin/sh
+# Static checks, run by script/test beside the tests, stopping at the first problem. Semgrep and osv-scanner go online.
+# With CHECK_REQUIRE_ALL=1, as in CI, a missing checker fails.
+set -eu
+CDPATH='' cd -- "$(dirname -- "$0")/.."
+
+have() {
+  command -v "$1" >/dev/null 2>&1 && return 0
+  if [ "${CHECK_REQUIRE_ALL:-}" = 1 ]; then
+    printf 'check: %s is not installed, and CHECK_REQUIRE_ALL=1 requires every checker\n' "$1" >&2
+    exit 1
+  fi
+  printf 'check: skipped: %s not installed\n' "$1"
+  return 1
+}
+
+printf '%s\n' 'check: format and lint'
+node_modules/.bin/biome ci --error-on-warnings
+
+printf '%s\n' 'check: types'
+for config in tsconfig.json tsconfig.mjs.json tsconfig.test.json; do
+  node_modules/.bin/tsc -p "$config"
+done
+
+printf '%s\n' 'check: shell scripts'
+if have shfmt; then shfmt -d -i 2 -ci script/setup script/check script/check-semgrep script/test script/test-workers; fi
+if have shellcheck; then shellcheck script/setup script/check script/check-semgrep script/test script/test-workers; fi
+
+printf '%s\n' 'check: secrets'
+if have gitleaks; then gitleaks dir . --no-banner --redact --log-level warn; fi
+
+printf '%s\n' 'check: code security'
+# Semgrep leaves files in its temporary folder, so it gets one of its own.
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+TMPDIR=$scratch script/check-semgrep
+
+printf '%s\n' 'check: development packages'
+if have osv-scanner; then
+  if ! report=$(osv-scanner scan source --lockfile package-lock.json 2>&1); then
+    printf '%s\n' "$report" >&2
+    exit 1
+  fi
+fi

@@ -1,0 +1,21 @@
+{
+  "schema": "test-plan.v1",
+  "jobs": [
+    {
+      "name": "check",
+      "command": [
+        "script/check"
+      ],
+      "checker": true
+    },
+    {
+      "name": "unit",
+      "node-test": "test/unit/*.test.mjs"
+    },
+    {
+      "name": "installed",
+      "installed": true,
+      "node-test": "test/installed/*.test.mjs"
+    }
+  ]
+}

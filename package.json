@@ -1,0 +1,22 @@
+{
+  "name": "home-repo-template",
+  "version": "1.0.0",
+  "description": "Creates a home repository for the Pi coding agent, with instructions, skills and pointers to your other repositories.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Elevate Insight Consulting LLC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/benjamindubin/home-repo-template.git"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.3",
+    "@earendil-works/pi-tui": "1.11.0",
+    "@types/node": "22.20.5",
+    "typescript": "7.0.2"
+  }
+}

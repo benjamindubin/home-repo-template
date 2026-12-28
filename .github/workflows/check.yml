@@ -1,0 +1,99 @@
+name: check
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (Node 22)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CHECK_REQUIRE_ALL: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+
+      - name: Install Pi
+        run: npm install --global --ignore-scripts @earendil-works/pi-coding-agent@1.11.0
+
+      - name: Install checkers
+        run: |
+          set -eu
+          mkdir -p "$HOME/bin"
+          cd "$RUNNER_TEMP"
+          fetch() { curl -fsSL --retry 5 --retry-all-errors --retry-delay 15 -o "$2" "$1"; echo "$3  $2" | sha256sum --check --strict; }
+          fetch https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            gitleaks.tar.gz 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+          tar -xzf gitleaks.tar.gz gitleaks && mv gitleaks "$HOME/bin/"
+          fetch https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz \
+            shellcheck.tar.xz 8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198
+          tar -xJf shellcheck.tar.xz && mv shellcheck-v0.11.0/shellcheck "$HOME/bin/"
+          fetch https://github.com/mvdan/sh/releases/download/v3.14.1/shfmt_v3.14.1_linux_amd64 \
+            shfmt 76e77641faa025814b77f153b29796b8e6fa2fca03e0c76a691608b86c7ea7bf
+          chmod +x shfmt && mv shfmt "$HOME/bin/"
+          fetch https://github.com/google/osv-scanner/releases/download/v2.7.0/osv-scanner_linux_amd64 \
+            osv-scanner 160c6253e2922e9e0a6a9771c5c4c40a4b3c6090b34a3cdd5e80c96cc2e4218b
+          chmod +x osv-scanner && mv osv-scanner "$HOME/bin/"
+          python3 -m venv "$HOME/semgrep"
+          "$HOME/semgrep/bin/pip" install --quiet semgrep==1.184.0
+          ln -s "$HOME/semgrep/bin/semgrep" "$HOME/bin/semgrep"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Check and test
+        run: |
+          git config --global user.name "CI"
+          git config --global user.email "ci@example.invalid"
+          script/test --installed
+
+  macos:
+    name: macOS
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+
+      - name: Install Pi
+        run: npm install --global --ignore-scripts @earendil-works/pi-coding-agent@1.11.0
+
+      - name: Test
+        run: |
+          git config --global user.name "CI"
+          git config --global user.email "ci@example.invalid"
+          script/test --installed
+
+  check:
+    if: always()
+    needs: [test, macos]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require Linux, and macOS unless it was skipped
+        env:
+          LINUX: ${{ needs.test.result }}
+          MACOS: ${{ needs.macos.result }}
+        run: |
+          set -eu
+          echo "linux: $LINUX, macos: $MACOS"
+          [ "$LINUX" = success ]
+          [ "$MACOS" = success ] || [ "$MACOS" = skipped ]

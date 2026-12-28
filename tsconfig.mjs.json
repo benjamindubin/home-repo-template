@@ -1,0 +1,6 @@
+{
+  // The plain JavaScript, strict except that a parameter may have no type.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "checkJs": true, "noImplicitAny": false },
+  "include": ["home/.pi/extensions/**/*.mjs", "lib/**/*.mjs"]
+}

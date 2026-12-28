@@ -1,0 +1,91 @@
+{
+  "schema": "badaios.repo.v1",
+  "name": "home-repo-template",
+  "description": "Creates a home repository for the Pi coding agent, with instructions, skills and pointers to your other repositories.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "visibility": "public",
+  "badaios_settings": "none",
+  "needs": [
+    {
+      "name": "@earendil-works/pi-coding-agent",
+      "min": "1.11.0",
+      "origin": "third-party",
+      "use": "Runs the home that setup creates: its skills, its guard, its startup report and its settings. Setup itself works without it"
+    },
+    {
+      "name": "@earendil-works/pi-tui",
+      "min": "1.11.0",
+      "origin": "third-party",
+      "use": "Pi's terminal UI library, which ships with Pi: colors and text width in the startup report"
+    },
+    {
+      "name": "node",
+      "min": "22.19.0",
+      "origin": "third-party",
+      "use": "Runs setup and the tests"
+    },
+    {
+      "name": "git",
+      "min": "2.28",
+      "origin": "third-party",
+      "use": "Obtains the checkout, starts a home's history and names the code each test pass belongs to"
+    },
+    {
+      "name": "shfmt",
+      "min": "3.14.1",
+      "origin": "third-party",
+      "use": "Tests only: checks shell script formatting"
+    },
+    {
+      "name": "shellcheck",
+      "min": "0.11.0",
+      "origin": "third-party",
+      "use": "Tests only: checks shell scripts"
+    },
+    {
+      "name": "gitleaks",
+      "min": "8.30.1",
+      "origin": "third-party",
+      "use": "Tests only: scans the files for secrets"
+    },
+    {
+      "name": "npm",
+      "min": "10",
+      "origin": "third-party",
+      "use": "Tests only: installs the development packages"
+    },
+    {
+      "name": "@biomejs/biome",
+      "min": "2.6.3",
+      "origin": "third-party",
+      "use": "Tests only: checks format and lint"
+    },
+    {
+      "name": "typescript",
+      "min": "7.0.2",
+      "origin": "third-party",
+      "use": "Tests only: checks types"
+    },
+    {
+      "name": "semgrep",
+      "min": "1.184.0",
+      "origin": "third-party",
+      "use": "Tests only: scans the code for security problems"
+    },
+    {
+      "name": "osv-scanner",
+      "min": "2.7.0",
+      "origin": "third-party",
+      "use": "Tests only: checks the development packages for known vulnerabilities"
+    }
+  ],
+  "commands": [],
+  "pi_tools": [],
+  "slash_commands": [],
+  "preferences": [],
+  "secrets": [],
+  "owner_steps": [],
+  "hooks": [],
+  "jobs": []
+}

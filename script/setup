@@ -1,0 +1,9 @@
+#!/bin/sh
+# Create a home repository in a folder, or compare one with this version.
+set -eu
+repo_dir="$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd -P)"
+if ! command -v node >/dev/null 2>&1; then
+  printf '%s\n' "Setup needs Node 22.19 or later, and found none. Install it, then run script/setup again." >&2
+  exit 1
+fi
+exec node "$repo_dir/lib/setup.mjs" "$@"

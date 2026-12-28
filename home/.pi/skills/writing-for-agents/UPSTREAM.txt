@@ -1,0 +1,5 @@
+Upstream: https://github.com/mattpocock/skills
+Commit: c55ee46073ed923f86ce59a5eb3b6d895095d1b7
+Source-path: skills/productivity/writing-for-agents
+License: MIT (see LICENSE)
+Changes: rewritten as a shorter page in everyday words. It keeps the rules on links, on steps with a clear end, on wording and on cutting.

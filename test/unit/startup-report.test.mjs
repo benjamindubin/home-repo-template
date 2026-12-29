@@ -245,7 +245,14 @@ test("a check may print a lot, leave a helper behind and take an empty argument"
   const from = Date.now();
   const items = await report(home);
   const took = Date.now() - from;
-  process.kill(Number(readFileSync(helper, "utf8")));
+  const pid = Number(readFileSync(helper, "utf8"));
+  t.after(() => {
+    try {
+      process.kill(pid);
+    } catch {
+      // It has ended by itself.
+    }
+  });
   assert.deepEqual(items, []);
   assert.ok(took < 10000, "the report waited for the helper");
 });

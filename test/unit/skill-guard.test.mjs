@@ -117,14 +117,14 @@ test("a path is taken as Pi takes it, also with unusual characters", async (t) =
 
 test("a read and an edit find a file whose spaces were typed otherwise, as Pi's do, and a write does not", async (t) => {
   const host = await guardHost(t);
-  const file = "my notes/AGENTS.md";
-  const typed = file.replace(" ", "\u00A0");
   mkdirSync(join(host.home, "my notes"));
-  writeFileSync(join(host.home, file), "notes\n");
   symlinkSync(join(host.home, "AGENTS.md"), join(host.home, "my notes/link to it"));
-  assert.notEqual(await host.edit("my\u00A0notes/link\u00A0to\u00A0it", "edit"), null, "an edit reaches the file");
-  assert.equal(await host.edit("my\u00A0notes/link\u00A0to\u00A0it", "write"), null, "a write makes a new one");
-  assert.notEqual(await host.edit(typed, "edit"), null);
+  symlinkSync(host.file["writing-for-agents"], join(host.home, "my notes/a skill"));
+  const link = "my\u00A0notes/link\u00A0to\u00A0it";
+  assert.notEqual(await host.edit(link, "edit"), null, "an edit reaches the file");
+  assert.equal(await host.edit(link, "write"), null, "a write makes a new one");
+  host.read({ path: "my\u00A0notes/a\u00A0skill" });
+  assert.equal(await host.edit(link, "edit"), null, "a read reaches the skill");
 });
 
 test("a rule's folder may end with a slash", async (t) => {

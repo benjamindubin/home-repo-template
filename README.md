@@ -97,4 +97,4 @@ Stop starting Pi in the folder. Setup put nothing anywhere else. The home is you
 These packages work beside home-repo-template. Each is optional: home-repo-template needs none of them, and none of them needs home-repo-template.
 
 - [pi-midnight](https://github.com/benjamindubin/pi-midnight) gives Pi Midnight (dark) and Zenith (light) themes, with a status line, model and usage details, and expandable tool cards. The title of your home's startup report then takes the label color you chose there.
-- agent-toolshed (coming soon) builds a searchable catalog of command-line, native, and MCP tools with their requirements and observed availability. With its catalog in your home, agents find the right tool for a job, and `/skill:set-up-home` knows those tools too.
+- [agent-toolshed](https://github.com/benjamindubin/agent-toolshed) helps Pi and other agents find the right tool for a job among their tools and your programs, and shows how to call it. With its catalog in your home, agents find the right tool for a job, and `/skill:set-up-home` knows those tools too.

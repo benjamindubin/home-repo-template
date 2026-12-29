@@ -1,0 +1,9 @@
+{
+  "warning": "Format check: {file} was saved, but {problem}. Correct it now. If it has to stay this way, tell the person. To switch this check off, the person adds \"-extensions/format-check/index.ts\" to \"extensions\" in .pi/settings.json, or runs pi config --local.",
+  "empty": "it is empty",
+  "json": "it is not valid JSON ({reason})",
+  "code": "its code has a mistake ({reason})",
+  "no_default": "it has no default export, so Pi cannot load it",
+  "skill": "Pi finds a mistake in the skill ({reason})",
+  "skill_name": "the skill is named \"{name}\" and its folder \"{folder}\", and the two have to be the same"
+}

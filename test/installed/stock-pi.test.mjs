@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { run } from "../helpers/run.mjs";
@@ -63,7 +63,7 @@ test("stock Pi loads the four skills of a new home once it is trusted, and none 
   ]);
 });
 
-for (const name of ["skill-guard", "startup-report"])
+for (const name of ["format-check", "skill-guard", "startup-report"])
   test(`stock Pi loads the ${name} in a trusted home, and not when its own settings switch it off`, {
     skip,
   }, async (t) => {
@@ -94,14 +94,22 @@ test("the start command in a home's README leaves out the instructions above the
   writeFileSync(join(user, "AGENTS.md"), "Words from the folder above.\n");
   mkdirSync(join(home, ".pi/skills/letters"));
   writeFileSync(join(home, ".pi/skills/letters/SKILL.md"), "---\nname: letters\ndescription: Letters\n---\nWrite.\n");
+  mkdirSync(join(user, ".agents/skills/outside"), { recursive: true });
+  writeFileSync(join(user, ".agents/skills/outside/SKILL.md"), "---\nname: outside\ndescription: X\n---\nWrite.\n");
+  // The command says "pi". Here that is the Pi under test.
+  const found = spawnSync("/bin/sh", ["-c", 'command -v "$1"', "sh", PI], { encoding: "utf8" }).stdout.trim();
+  mkdirSync(join(user, "bin"));
+  symlinkSync(found, join(user, "bin/pi"));
+  const env = { HOME: user, PATH: `${join(user, "bin")}:${process.env.PATH}` };
   const ask = `(pi, ctx) => ({ prompt: ctx.getSystemPrompt(), skills: pi.getCommands().filter((c) => c.source === "skill").map((c) => c.name) })`;
-  const plain = (await loaded(t, home, "--approve", ask)).commands;
+  const plain = (await loaded(t, home, "--approve", ask, { env })).commands;
+  assert.ok(plain.skills.includes("skill:outside"), "Pi loads the account's skills by itself");
   assert.match(plain.prompt, /Words from the folder above/, "Pi reads the folder above by itself");
   const command = /```sh\n(#!\/bin\/sh\n[\s\S]*?)```/.exec(readFileSync(join(home, "README.md"), "utf8"))?.[1];
   assert.ok(command, "the README of a home gives the command");
   const start = join(user, "start");
   writeFileSync(start, command, { mode: 0o755 });
-  const own = (await loaded(t, user, "--approve", ask, { program: start, env: { HOME: user } })).commands;
+  const own = (await loaded(t, user, "--approve", ask, { program: start, env })).commands;
   assert.doesNotMatch(own.prompt, /Words from the folder above/);
   assert.match(own.prompt, /Every session starts here/, "the home's own AGENTS.md");
   assert.deepEqual(own.skills.sort(), [
@@ -111,6 +119,50 @@ test("the start command in a home's README leaves out the instructions above the
     "skill:skill-writing",
     "skill:writing-for-agents",
   ]);
+});
+
+test("the format check gives Pi's own judgment of a skill", { skip }, async (t) => {
+  const home = join(tempDir(t), "home");
+  await run(t, "script/setup", [home], IDENTITY);
+  const skill = (name, text) => {
+    mkdirSync(join(home, ".pi/skills", name));
+    writeFileSync(join(home, ".pi/skills", name, "SKILL.md"), text);
+  };
+  skill("letters", "---\nname: letters\ndescription: Write a letter\n---\nWrite.\n");
+  skill("no-description", "---\nname: no-description\n---\nWrite.\n");
+  skill("no-header", "Write.\n");
+  skill("broken-header", "---\nname: broken-header\ndescription: [\n---\nWrite.\n");
+  skill("other-name", "---\nname: letter\ndescription: Write a letter\n---\nWrite.\n");
+  const names = [
+    "letters",
+    "no-description",
+    "no-header",
+    "broken-header",
+    "other-name",
+    "hook-writing",
+    "set-up-home",
+  ];
+  const { commands: said } = await loaded(
+    t,
+    home,
+    "--approve",
+    `async (pi, ctx) => {
+  let check;
+  const { default: formatCheck } = await import(${JSON.stringify(join(home, ".pi/extensions/format-check/index.ts"))});
+  formatCheck({ on: (event, handler) => (check = handler) });
+  const said = {};
+  for (const name of ${JSON.stringify(names)}) {
+    const input = { path: ".pi/skills/" + name + "/SKILL.md" };
+    said[name] = (await check({ toolName: "write", input, content: [], isError: false }, ctx))?.content[0].text ?? null;
+  }
+  return said;
+}`,
+  );
+  assert.match(said["no-description"], /no-description\/SKILL\.md.*description is required/);
+  assert.match(said["no-header"], /description is required/);
+  assert.match(said["broken-header"], /broken-header\/SKILL\.md.*mistake/);
+  assert.match(said["other-name"], /"letter".*"other-name"/);
+  for (const name of ["letters", "hook-writing", "set-up-home"]) assert.equal(said[name], null, name);
 });
 
 test("the startup report draws with Pi's real themes and text widths", { skip }, async (t) => {

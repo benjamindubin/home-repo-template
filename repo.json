@@ -11,7 +11,7 @@
       "name": "@earendil-works/pi-coding-agent",
       "min": "1.11.0",
       "origin": "third-party",
-      "use": "Runs the home that setup creates: its skills, its guard, its startup report and its settings. Setup itself works without it"
+      "use": "Runs the home that setup creates: its skills, its guard, its format check, its startup report and its settings. Setup itself works without it"
     },
     {
       "name": "@earendil-works/pi-tui",

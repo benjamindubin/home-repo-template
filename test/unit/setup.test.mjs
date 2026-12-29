@@ -38,7 +38,7 @@ test("setup creates a home with every starter file and one commit", async (t) =>
   const result = await setup(t, [folder]);
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(files(folder), files(join(ROOT, "home")));
-  assert.equal(await git(t, folder, "log", "--format=%s"), "Start from home-repo-template 1.0.0");
+  assert.equal(await git(t, folder, "log", "--format=%s"), "Start from home-repo-template 1.1.0");
   assert.equal(await git(t, folder, "status", "--porcelain"), "");
   assert.equal(await git(t, folder, "remote"), "");
   assert.ok(result.stdout.includes(folder), "the next step names the folder");

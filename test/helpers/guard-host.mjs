@@ -8,9 +8,9 @@ import { tempDir } from "./temp.mjs";
  * A stand-in for Pi: a copy of the starter home, its guard loaded, and a session branch the test fills.
  * @returns {Promise<any>}
  */
-export async function guardHost(t) {
+export async function guardHost(t, folder = "home") {
   const root = tempDir(t);
-  const home = join(root, "home");
+  const home = join(root, folder);
   cpSync(join(ROOT, "home"), home, { recursive: true });
   const names = ["writing-for-agents", "skill-writing", "hook-writing"];
   const file = Object.fromEntries(names.map((name) => [name, join(home, ".pi/skills", name, "SKILL.md")]));

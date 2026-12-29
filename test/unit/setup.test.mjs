@@ -193,3 +193,15 @@ test("wrong arguments exit 2 with the usage and create nothing", async (t) => {
   }
   assert.deepEqual(readdirSync(root), []);
 });
+
+test("a folder that Git cannot write to is named, without asking for Git", {
+  skip: process.getuid?.() === 0 && "root can write anywhere",
+}, async (t) => {
+  const folder = join(tempDir(t), "closed");
+  mkdirSync(folder, { mode: 0o500 });
+  const result = await run(t, "script/setup", [folder]);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /could not finish in .*closed: .*[Pp]ermission denied/);
+  assert.doesNotMatch(result.stderr, /needs Git/);
+  assert.deepEqual(readdirSync(folder), []);
+});

@@ -243,9 +243,11 @@ test("a check may print a lot, leave a helper behind and take an empty argument"
   const helper = join(tempDir(t), "helper");
   await checks(t, home, { checks: [{ name: "Helper", command: ["sh", "-c", 'sleep 20 & echo $! > "$0"', helper] }] });
   const from = Date.now();
-  assert.deepEqual(await report(home), []);
-  assert.ok(Date.now() - from < 10000, "the report waited for the helper");
+  const items = await report(home);
+  const took = Date.now() - from;
   process.kill(Number(readFileSync(helper, "utf8")));
+  assert.deepEqual(items, []);
+  assert.ok(took < 10000, "the report waited for the helper");
 });
 
 test("a folder that may not be opened is named", { skip: process.getuid?.() === 0 }, async (t) => {

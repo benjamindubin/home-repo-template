@@ -74,6 +74,11 @@
       "use": "Tests only: scans the code for security problems"
     },
     {
+      "name": "curl",
+      "origin": "third-party",
+      "use": "Tests only: downloads Semgrep's rules"
+    },
+    {
       "name": "osv-scanner",
       "min": "2.7.0",
       "origin": "third-party",

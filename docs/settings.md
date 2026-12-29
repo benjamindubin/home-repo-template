@@ -4,7 +4,7 @@ Everything here is in your home, not in this repository.
 
 ## Switch the guard off
 
-The skill guard is on by default. Pi's own settings switch it off. Add this to `.pi/settings.json` in your home:
+The skill guard is on by default. Pi's own settings switch it off. Add this to `.pi/settings.json` in your home. If the list already has an entry, add this one to it:
 
 ```json
 {

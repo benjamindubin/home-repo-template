@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -7,7 +7,11 @@ import { run } from "../helpers/run.mjs";
 import { tempDir } from "../helpers/temp.mjs";
 
 const PI = process.env.HOME_REPO_TEMPLATE_PI ?? "pi";
-const skip = spawnSync(PI, ["--version"]).status === 0 ? false : `no Pi at ${PI}`;
+const found = await new Promise((done) => {
+  const child = spawn(PI, ["--version"], { stdio: "ignore" });
+  child.on("close", (code) => done(code === 0)).on("error", () => done(false));
+});
+const skip = found ? false : `no Pi at ${PI}`;
 if (skip && process.env.CHECK_REQUIRE_ALL === "1") throw new Error(skip);
 const IDENTITY = {
   GIT_AUTHOR_NAME: "A",
@@ -16,15 +20,17 @@ const IDENTITY = {
   GIT_COMMITTER_EMAIL: "a@example.invalid",
 };
 
-/** What Pi itself lists and loads in a folder, asked over its RPC mode with an empty agent folder. */
-async function loaded(t, folder, trust) {
+/** What Pi itself lists and loads in a folder, asked over its RPC mode with an empty agent folder. Or what `ask`, the
+ * text of a function that gets `pi` and `ctx`, answers inside that Pi. */
+async function loaded(t, folder, trust, ask = "(pi) => pi.getCommands()") {
   const agent = tempDir(t);
   const probe = join(agent, "probe.ts");
   const answer = join(agent, "answer.json");
   writeFileSync(
     probe,
     `import { writeFileSync } from "node:fs";
-export default (pi) => pi.on("session_start", () => writeFileSync(${JSON.stringify(answer)}, JSON.stringify(pi.getCommands())));`,
+const ask = ${ask};
+export default (pi) => pi.on("session_start", async (event, ctx) => writeFileSync(${JSON.stringify(answer)}, JSON.stringify(await ask(pi, ctx))));`,
   );
   const child = spawn(PI, ["--mode", "rpc", "--no-session", trust, "-e", probe], {
     cwd: folder,
@@ -78,3 +84,47 @@ for (const name of ["skill-guard", "startup-report"])
     await loaded(t, home, "--approve");
     assert.equal(readFileSync(mark, "utf8"), "loaded\n", "switched off");
   });
+
+test("the startup report draws with Pi's real themes and text widths", { skip }, async (t) => {
+  const home = join(tempDir(t), "home");
+  await run(t, "script/setup", [home], IDENTITY);
+  const theme = join(tempDir(t), "theme.json");
+  writeFileSync(theme, JSON.stringify({ vars: { "activity.header": "#4FC3F7" } }));
+  const items = ["A folder named 日本語 is not there: 👩‍👩‍👧", "Second"];
+  const { commands: drawn } = await loaded(
+    t,
+    home,
+    "--approve",
+    `async (pi, ctx) => {
+  const { visibleWidth } = await import("@earendil-works/pi-tui");
+  const { initTheme } = await import("@earendil-works/pi-coding-agent");
+  let draw;
+  const report = await import(${JSON.stringify(join(home, ".pi/extensions/startup-report/index.ts"))});
+  report.default({ on() {}, registerEntryRenderer: (type, renderer) => (draw = renderer) });
+  const rows = [];
+  for (const name of ["dark", "light"])
+    for (const sourcePath of [undefined, ${JSON.stringify(theme)}])
+      for (const width of [8, 24, 80]) {
+        initTheme(name);
+        const real = ctx.ui.theme;
+        const used = new Proxy(real, { get: (_, key) => {
+          const value = key === "sourcePath" ? sourcePath : real[key];
+          return typeof value === "function" ? value.bind(real) : value;
+        } });
+        const lines = draw({ data: { items: ${JSON.stringify(items)} } }, {}, used).render(width);
+        rows.push({ width, widths: lines.map(visibleWidth), text: lines.join("\\n") });
+      }
+  return rows;
+}`,
+  );
+  assert.equal(drawn.length, 12);
+  for (const { width, widths, text } of drawn) {
+    assert.ok(widths.length > 0);
+    assert.ok(
+      widths.every((/** @type {number} */ value) => value === width),
+      `${width}: ${widths}`,
+    );
+    assert.ok(text.includes("\u001b["), "colored");
+  }
+  assert.notEqual(drawn[2].text, drawn[5].text, "a theme's own label color is used");
+});

@@ -100,15 +100,31 @@ test("the session's own record decides, after a reload and on another branch", a
 test("the guard judges the file that really changes, however its path is written", async (t) => {
   const host = await guardHost(t);
   symlinkSync(join(host.home, "AGENTS.md"), join(host.root, "note.txt"));
-  for (const path of [
-    join(host.root, "note.txt"),
-    "./docs/../AGENTS.md",
-    "@AGENTS.md",
-    `file://${join(host.home, "AGENTS.md")}`,
-  ])
+  for (const path of [join(host.root, "note.txt"), "./docs/../AGENTS.md", `file://${join(host.home, "AGENTS.md")}`])
     assert.notEqual(await host.edit(path), null, path);
   host.cwd = join(host.home, ".pi");
   assert.notEqual(await host.edit("../AGENTS.md"), null, "from a folder inside the home");
+});
+
+test("a path is taken as Pi takes it, also with unusual characters", async (t) => {
+  const host = await guardHost(t, "my\u00A0home");
+  assert.notEqual(await host.edit(join(host.home, "AGENTS.md")), null);
+  host.read({ path: host.file["writing-for-agents"] });
+  assert.equal(await host.edit(join(host.home, "AGENTS.md")), null, "the skill was read under its own path");
+  host.branch = [];
+  assert.equal(await host.edit("@AGENTS.md"), null, "Pi writes a file of that name");
+});
+
+test("a read and an edit find a file whose spaces were typed otherwise, as Pi's do, and a write does not", async (t) => {
+  const host = await guardHost(t);
+  const file = "my notes/AGENTS.md";
+  const typed = file.replace(" ", "\u00A0");
+  mkdirSync(join(host.home, "my notes"));
+  writeFileSync(join(host.home, file), "notes\n");
+  symlinkSync(join(host.home, "AGENTS.md"), join(host.home, "my notes/link to it"));
+  assert.notEqual(await host.edit("my\u00A0notes/link\u00A0to\u00A0it", "edit"), null, "an edit reaches the file");
+  assert.equal(await host.edit("my\u00A0notes/link\u00A0to\u00A0it", "write"), null, "a write makes a new one");
+  assert.notEqual(await host.edit(typed, "edit"), null);
 });
 
 test("a rule's folder may end with a slash", async (t) => {

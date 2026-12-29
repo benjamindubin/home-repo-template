@@ -11,7 +11,7 @@
 // inside a codemode script whose full text reached the agent, and a skill the person typed as /skill:<name>. So a
 // reload, a resumed session and another branch all give the right answer.
 
-import { readFileSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,12 +21,18 @@ type Rule = { name?: string; folder?: string; ending?: string; is: string; skill
 const HERE = dirname(realpathSync(fileURLToPath(import.meta.url)));
 const HOME = resolve(HERE, "../../..");
 
-/** The path Pi's own tools write for this argument. */
-function editPath(file: string, cwd: string): string {
-  let path = file.replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, " ").replace(/^@/, "");
-  if (path === "~" || path.startsWith("~/")) path = join(homedir(), path.slice(1));
-  else if (path.startsWith("file://")) path = fileURLToPath(path);
-  return resolve(cwd, path);
+/** Where Pi's own tools look for this argument: the path as it is written. */
+function writtenPath(file: string, cwd: string): string {
+  if (file === "~" || file.startsWith("~/")) return join(homedir(), file.slice(1));
+  return resolve(cwd, file.startsWith("file://") ? fileURLToPath(file) : file);
+}
+
+/** The file Pi's read and edit find: when no file has the path as written, the one with plain spaces in it. */
+function foundPath(file: string, cwd: string): string {
+  const written = writtenPath(file, cwd);
+  if (existsSync(written)) return written;
+  const plain = writtenPath(file.replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, " "), cwd);
+  return existsSync(plain) ? plain : written;
 }
 
 /** The file behind any links. For a file that does not exist yet, its nearest existing folder decides. */
@@ -104,7 +110,7 @@ function wasRead(skill: string, branch: any[], cwd: string): boolean {
       )
         return true;
       const args = message.toolName === "read" ? paths.get(message.toolCallId) : undefined;
-      if (typeof args?.path === "string" && realFile(editPath(args.path, cwd)) === target)
+      if (typeof args?.path === "string" && realFile(foundPath(args.path, cwd)) === target)
         spans.push(linesRead(args, message.details));
     }
   }
@@ -118,7 +124,8 @@ export default function skillGuard(pi: any) {
   pi.on("tool_call", async (event: any, ctx: any) => {
     try {
       if (event.toolName !== "write" && event.toolName !== "edit") return undefined;
-      const file = relative(HOME, realFile(editPath(event.input.path, ctx.cwd)))
+      const place = event.toolName === "edit" ? foundPath : writtenPath;
+      const file = relative(HOME, realFile(place(event.input.path, ctx.cwd)))
         .split(sep)
         .join("/");
       if (file === "" || file === ".." || file.startsWith("../")) return undefined;

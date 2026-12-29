@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { run } from "../helpers/run.mjs";
@@ -22,7 +22,7 @@ const IDENTITY = {
 
 /** What Pi itself lists and loads in a folder, asked over its RPC mode with an empty agent folder. Or what `ask`, the
  * text of a function that gets `pi` and `ctx`, answers inside that Pi. */
-async function loaded(t, folder, trust, ask = "(pi) => pi.getCommands()") {
+async function loaded(t, folder, trust, ask = "(pi) => pi.getCommands()", { program = PI, env = {} } = {}) {
   const agent = tempDir(t);
   const probe = join(agent, "probe.ts");
   const answer = join(agent, "answer.json");
@@ -32,9 +32,9 @@ async function loaded(t, folder, trust, ask = "(pi) => pi.getCommands()") {
 const ask = ${ask};
 export default (pi) => pi.on("session_start", async (event, ctx) => writeFileSync(${JSON.stringify(answer)}, JSON.stringify(await ask(pi, ctx))));`,
   );
-  const child = spawn(PI, ["--mode", "rpc", "--no-session", trust, "-e", probe], {
+  const child = spawn(program, ["--mode", "rpc", "--no-session", trust, "-e", probe], {
     cwd: folder,
-    env: { ...process.env, PI_CODING_AGENT_DIR: agent, PI_OFFLINE: "1", TMPDIR: agent },
+    env: { ...process.env, PI_CODING_AGENT_DIR: agent, PI_OFFLINE: "1", TMPDIR: agent, ...env },
     signal: t.signal,
   });
   let out = "";
@@ -84,6 +84,34 @@ for (const name of ["skill-guard", "startup-report"])
     await loaded(t, home, "--approve");
     assert.equal(readFileSync(mark, "utf8"), "loaded\n", "switched off");
   });
+
+test("the start command in a home's README leaves out the instructions above the home and loads its new skills", {
+  skip,
+}, async (t) => {
+  const user = tempDir(t);
+  const home = join(user, "home");
+  assert.equal((await run(t, "script/setup", [home], IDENTITY)).status, 0);
+  writeFileSync(join(user, "AGENTS.md"), "Words from the folder above.\n");
+  mkdirSync(join(home, ".pi/skills/letters"));
+  writeFileSync(join(home, ".pi/skills/letters/SKILL.md"), "---\nname: letters\ndescription: Letters\n---\nWrite.\n");
+  const ask = `(pi, ctx) => ({ prompt: ctx.getSystemPrompt(), skills: pi.getCommands().filter((c) => c.source === "skill").map((c) => c.name) })`;
+  const plain = (await loaded(t, home, "--approve", ask)).commands;
+  assert.match(plain.prompt, /Words from the folder above/, "Pi reads the folder above by itself");
+  const command = /```sh\n(#!\/bin\/sh\n[\s\S]*?)```/.exec(readFileSync(join(home, "README.md"), "utf8"))?.[1];
+  assert.ok(command, "the README of a home gives the command");
+  const start = join(user, "start");
+  writeFileSync(start, command, { mode: 0o755 });
+  const own = (await loaded(t, user, "--approve", ask, { program: start, env: { HOME: user } })).commands;
+  assert.doesNotMatch(own.prompt, /Words from the folder above/);
+  assert.match(own.prompt, /Every session starts here/, "the home's own AGENTS.md");
+  assert.deepEqual(own.skills.sort(), [
+    "skill:hook-writing",
+    "skill:letters",
+    "skill:set-up-home",
+    "skill:skill-writing",
+    "skill:writing-for-agents",
+  ]);
+});
 
 test("the startup report draws with Pi's real themes and text widths", { skip }, async (t) => {
   const home = join(tempDir(t), "home");

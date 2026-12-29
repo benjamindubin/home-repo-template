@@ -16,7 +16,7 @@ Setup refuses a folder that holds anything, a file, and a link that leads nowher
 
 The startup report always checks these, and never goes online for them:
 
-- `AGENTS.md` is filled in.
+- `AGENTS.md` is filled in, and does not say that the setup is unfinished.
 - Every file is saved in Git.
 - The online copy has your commits, as far as Git last heard. The report also says when Git cannot compare the two, for example before the first push or after a push without `-u`. A home without an online copy is not reported.
 

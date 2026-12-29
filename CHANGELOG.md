@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- A setup that stops halfway no longer looks finished. `AGENTS.md` names the open steps, the startup report reminds you, and `/skill:set-up-home` goes on with them.
+- Setup tells you which instructions from outside the home Pi also loads there, such as `~/AGENTS.md`. The README of a home has a start command that leaves them out.
+- Setup says in plain words what a settings or code file will do before it shows the file, and lists the parts of the template that it left out.
 - The skill guard takes a file's path as Pi does. Before, it could stop edits for good in a home whose path holds an unusual space, even after the agent had read the skill.
 - When Git cannot write to the folder, setup says so instead of asking for Git.
 - The settings page says how to switch the guard off when the `extensions` list already has an entry.

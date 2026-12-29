@@ -39,7 +39,9 @@ pi
 3. Answer its questions. It asks what you use the computer for, where things are, and what needs your yes.
 4. Read the `AGENTS.md` it shows you, and correct it until it is right.
 
-Then start a new session there and give it a real task. Run `/skill:set-up-home` again whenever something changes.
+Then start a new session there and give it a real task. Run `/skill:set-up-home` again whenever something changes. If you stop halfway, the startup report says so, and the same command goes on with the open steps.
+
+Pi also reads an `AGENTS.md` in the folders above your home, such as `~/AGENTS.md`, and the skills installed for your account. Setup tells you which ones it finds. [Your home's README](home/README.md#start-with-only-this-homes-instructions) has a start command that leaves them out.
 
 | Command or key | What it does |
 |---|---|
@@ -66,7 +68,7 @@ Your home describes your tools, folders and accounts. If you put it on GitHub, m
 
 ### The startup report
 
-Each time you start Pi in your home, a short report says "all in order" or lists what needs a look. It checks whether the home is filled in, whether files are saved in Git, and whether your online copy has your latest commits.
+Each time you start Pi in your home, a short report says "all in order" or lists what needs a look. It checks whether the setup is finished, whether files are saved in Git, and whether your online copy has your latest commits.
 
 You can have it watch your own tools and folders too. Ask Pi to add one, or [add a check yourself](docs/settings.md#add-a-check-to-the-startup-report). Your home also tells agents to add a check when they connect something new.
 

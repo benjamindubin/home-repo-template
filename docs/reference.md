@@ -25,10 +25,10 @@ The startup report always checks these, and never goes online for them:
 | List | Each entry | Reported when |
 |---|---|---|
 | `commands` | A program's name | No folder on your `PATH` holds it |
-| `folders` | A path: full, from `~/`, or from the top of the home | It is no folder, or Pi cannot open it |
+| `folders` | A path: full, from `~/`, or from the top of the home | It does not exist, is not a folder, or Pi cannot open it |
 | `checks` | `name`, what the report calls it, and `command`, a list with a program and its arguments | The command cannot start, or ends with an exit code other than 0 |
 
-Commands run in the home without a shell, all at the same time. Their output is never shown. Nothing limits how long one may take: the report appears when the last one has ended, while you work, and closing the session ends them and what they started. A file that does not follow this format is reported.
+Commands run in the home without a shell, all at the same time. Their output is never shown. They have no time limit. You can work while they run, and the report appears when the last one ends. Closing the session stops them and anything they started. A file that does not follow this format is reported.
 
 The report appears in Pi's terminal interface, and not again after `/reload`. The model does not see it. Its title takes the active theme's `vars["activity.header"]`, directly or through another name in `vars`, when that gives a color such as `#4FC3F7`. Otherwise it takes the theme's accent color.
 

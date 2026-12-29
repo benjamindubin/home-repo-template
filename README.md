@@ -11,7 +11,7 @@ You run one command to create the folder. Then Pi looks at your computer, asks w
 ## What it needs
 
 - macOS or Linux
-- [Pi](https://pi.dev) 1.11.0 or later
+- [Pi](https://pi.dev) 1.11.0 or later, the oldest version the home is tested with
 - Node 22.19 or later, which Pi needs too
 - Git 2.28 or later, to start the home's history
 

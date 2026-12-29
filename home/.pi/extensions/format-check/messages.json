@@ -3,6 +3,7 @@
   "empty": "it is empty",
   "json": "it is not valid JSON ({reason})",
   "code": "its code has a mistake ({reason})",
+  "typescript": "it holds TypeScript, which Pi reads only from a .ts file",
   "no_default": "it has no default export, so Pi cannot load it",
   "skill": "Pi finds a mistake in the skill ({reason})",
   "skill_name": "the skill is named \"{name}\" and its folder \"{folder}\", and the two have to be the same"

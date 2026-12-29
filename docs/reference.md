@@ -70,6 +70,6 @@ The guard looks this up in the session's own record at each edit. So a reload or
 | Any `AGENTS.md` | It is empty |
 | Any `SKILL.md` | Pi itself reports one, such as a missing description, or the skill's name is not the name of its folder |
 | `.pi/settings.json`, and any `.json` file below `.pi/extensions/` | It is not valid JSON |
-| A `.ts`, `.js` or `.mjs` file below `.pi/extensions/` | Its code does not parse. A file that Pi loads as an extension also needs a default export |
+| A `.ts`, `.js` or `.mjs` file below `.pi/extensions/` | Its code does not parse, or a `.js` or `.mjs` file holds TypeScript. A file that Pi loads as an extension also needs a default export |
 
 It checks after Pi's write or edit tool has saved the file, and adds the warning to the tool's result. It reads code without running it. It checks the form, not whether a skill or a hook does its job. When the check itself fails, the result stays as it was. When a `codemode` script saves the file, the agent sees the warning only if the script passes the result on.

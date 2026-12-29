@@ -32,11 +32,13 @@ async function skillProblem(path: string): Promise<Problem | undefined> {
 }
 
 function codeProblem(file: string, text: string): Problem | undefined {
+  const typed = file.endsWith(".ts");
   try {
-    nodeModule.stripTypeScriptTypes(text);
+    if (nodeModule.stripTypeScriptTypes(text) !== text && !typed) return { key: "typescript" };
   } catch (error: any) {
-    // Node also refuses correct code that it cannot strip, such as an enum. Pi loads that.
     if (error?.code === "ERR_INVALID_TYPESCRIPT_SYNTAX") return { key: "code", values: { reason: reason(error) } };
+    // Correct TypeScript that Node cannot strip, such as an enum. Pi loads it from a .ts file.
+    if (error?.code === "ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX" && !typed) return { key: "typescript" };
   }
   const loadedByPi = /^\.pi\/extensions\/([^/]+|[^/]+\/index)\.(ts|js)$/.test(file);
   return loadedByPi && !/\bexport\s+default\b|\bas\s+default\b/.test(text) ? { key: "no_default" } : undefined;

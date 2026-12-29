@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
@@ -45,11 +45,13 @@ const CASES = [
   [".pi/extensions/ask/index.ts", "export default function (pi: any) { pi.on( }", /index\.ts.*mistake/],
   [".pi/extensions/ask/index.ts", "const ask = 1;\n", /index\.ts.*default export/],
   [".pi/extensions/ask.js", "const ask = 1;\n", /ask\.js.*default export/],
-  [".pi/extensions/ask/index.ts", 'throw new Error("ran");\nexport default (pi: any) => {};\n', null],
   [".pi/extensions/ask/index.ts", "enum Kind { A }\nexport default (pi: any) => Kind.A;\n", null],
   [".pi/extensions/ask/index.ts", "function ask(pi: any) {}\nexport { ask as default };\n", null],
   [".pi/extensions/ask/words.mjs", "export const words = 1;\n", null],
   [".pi/extensions/ask/words.mjs", "export const = 1;\n", /words\.mjs.*mistake/],
+  [".pi/extensions/ask.js", "export default (pi: any) => {};\n", /ask\.js.*TypeScript/],
+  [".pi/extensions/ask.js", "enum Kind { A }\nexport default (pi) => Kind.A;\n", /ask\.js.*TypeScript/],
+  [".pi/extensions/ask.js", "export default (pi) => { const small = 1 < 2; };\n", null],
   ["notes.json", "{", null],
   ["README.md", "", null],
 ];
@@ -73,6 +75,27 @@ test("only a finished write or edit inside this home is checked", async (t) => {
   assert.equal(await result("../AGENTS.md"), undefined, "a file outside");
   symlinkSync(home, join(root, "link"));
   assert.ok(await result(join(root, "link/AGENTS.md")), "through a link into the home");
+});
+
+test("the code of a hook is read and never run", async (t) => {
+  const { root, save } = await checkedHome(t);
+  const mark = join(root, "ran");
+  const run = `import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(mark)}, "");\n`;
+  for (const path of [".pi/extensions/ask/index.ts", ".pi/extensions/ask.js", ".pi/extensions/ask/words.mjs"]) {
+    assert.equal(await save(path, `${run}export default (pi) => {};\n`), null, path);
+    await save(path, run);
+    assert.equal(existsSync(mark), false, path);
+  }
+});
+
+test("a path may be a file address or start with ~", async (t) => {
+  const { home, result } = await checkedHome(t);
+  writeFileSync(join(home, "AGENTS.md"), "");
+  assert.ok(await result(pathToFileURL(join(home, "AGENTS.md")).href), "a file address");
+  const before = process.env.HOME;
+  t.after(() => (process.env.HOME = before));
+  process.env.HOME = home;
+  assert.ok(await result("~/AGENTS.md"), "from the user's folder");
 });
 
 test("the structured part of a result stays, and a broken check says nothing", async (t) => {

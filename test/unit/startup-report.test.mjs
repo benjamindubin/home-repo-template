@@ -56,6 +56,18 @@ test("a home that is not filled in says how to fill it in", async (t) => {
   assert.match(items[0], /\/skill:set-up-home/);
 });
 
+test("a home whose setup stopped halfway says so, in the words that the setup skill writes", async (t) => {
+  const home = await madeHome(t);
+  const skill = readFileSync(join(ROOT, "home/.pi/skills/set-up-home/SKILL.md"), "utf8");
+  const [left] = /^ *> (.*Still open:.*)$/m.exec(skill)?.slice(1) ?? [];
+  assert.ok(left, "the skill gives the paragraph to leave in AGENTS.md");
+  writeFileSync(join(home, "AGENTS.md"), `# Home\n\n${left}\n`);
+  await git(t, home, "commit", "-qam", "x");
+  const items = await report(home);
+  assert.equal(items.length, 1);
+  assert.match(items[0], /not finished.*\/skill:set-up-home/);
+});
+
 test("changes that are not saved in Git are counted", async (t) => {
   const home = await madeHome(t);
   writeFileSync(join(home, "README.md"), "changed");

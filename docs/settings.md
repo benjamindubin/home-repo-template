@@ -33,6 +33,18 @@ To add a rule, add an entry to `rules`. This one asks for a `drafting` skill bef
 
 The [reference](reference.md#guard-rules) lists the fields. A change works from the next edit on.
 
+## Switch the format check off
+
+The format check is on by default. Add this to `.pi/settings.json` in your home. If the list already has an entry, add this one to it:
+
+```json
+{
+  "extensions": ["-extensions/format-check/index.ts"]
+}
+```
+
+Run `/reload` or start a new session. Remove the entry to switch the check on again.
+
 ## Add a check to the startup report
 
 The checks are in `.pi/extensions/startup-report/checks.json`. This example watches two programs, a folder and a calendar tool:
@@ -62,6 +74,8 @@ Add this to `.pi/settings.json` in your home. If the list already has an entry, 
   "extensions": ["-extensions/startup-report/index.ts"]
 }
 ```
+
+The next session starts without it. Remove the entry to switch the report on again.
 
 ## Add a Pi package
 

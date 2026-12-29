@@ -2,6 +2,7 @@
   "title": "HOME",
   "fine": "all in order",
   "not_set_up": "This home is not filled in yet. Type /skill:set-up-home.",
+  "not_finished": "The setup of this home is not finished yet. Type /skill:set-up-home to go on.",
   "unsaved": "{count} not saved in Git yet. Ask Pi to save your changes.",
   "not_pushed": "{count} not in the online copy yet. Ask Pi to send your changes.",
   "not_linked": "Git cannot compare this home with its online copy. Ask Pi to connect the two.",

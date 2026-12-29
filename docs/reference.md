@@ -10,13 +10,13 @@
 
 Setup refuses a folder that holds anything, a file, and a link that leads nowhere. It needs Git before it writes anything. If Git does not know your name and email, setup keeps the files, makes no commit, and says how to make it.
 
-`--check <folder>` compares the four skills that came with the template, the guard with its rules, and the startup report. It ignores `AGENTS.md`, `README.md`, `.gitignore`, `.pi/settings.json`, the startup report's `checks.json` and everything you added, because those are yours. A difference can be your own change.
+`--check <folder>` compares the four skills that came with the template, the guard with its rules, the format check, and the startup report. It ignores `AGENTS.md`, `README.md`, `.gitignore`, `.pi/settings.json`, the startup report's `checks.json` and everything you added, because those are yours. A difference can be your own change.
 
 ## Startup checks
 
 The startup report always checks these, and never goes online for them:
 
-- `AGENTS.md` is filled in.
+- `AGENTS.md` is filled in, and does not say that the setup is unfinished.
 - Every file is saved in Git.
 - The online copy has your commits, as far as Git last heard. The report also says when Git cannot compare the two, for example before the first push or after a push without `-u`. A home without an online copy is not reported.
 
@@ -62,3 +62,14 @@ The guard looks this up in the session's own record at each edit. So a reload or
 - It does not judge files outside the home.
 - It lets the edit through when its rules are missing or broken, or when Pi does not list a skill or cannot read it.
 - It does not load in a folder that you have not trusted.
+
+## What the format check looks for
+
+| File in the home | Mistake |
+|---|---|
+| Any `AGENTS.md` | It is empty |
+| Any `SKILL.md` | Pi itself reports one, such as a missing description, or the skill's name is not the name of its folder |
+| `.pi/settings.json`, and any `.json` file below `.pi/extensions/` | It is not valid JSON |
+| A `.ts`, `.js` or `.mjs` file below `.pi/extensions/` | Its code does not parse, or a `.js` or `.mjs` file holds TypeScript. A file that Pi loads as an extension also needs a default export |
+
+It checks after Pi's write or edit tool has saved the file, and adds the warning to the tool's result. It reads code without running it. It checks the form, not whether a skill or a hook does its job. When the check itself fails, the result stays as it was. When a `codemode` script saves the file, the agent sees the warning only if the script passes the result on.

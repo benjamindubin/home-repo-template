@@ -91,17 +91,21 @@ function isFolder(path, home) {
   }
 }
 
-function filledIn(home) {
+/** The message for a home whose setup is still open, or null. The setup skill writes and removes both sentences. */
+function setupLeft(home) {
   try {
-    return !readFileSync(join(home, "AGENTS.md"), "utf8").includes("It is not filled in yet");
+    const text = readFileSync(join(home, "AGENTS.md"), "utf8");
+    if (text.includes("It is not filled in yet")) return "not_set_up";
+    return text.includes("The setup of this home is not finished yet") ? "not_finished" : null;
   } catch {
-    return false;
+    return "not_set_up";
   }
 }
 
 /** Everything that needs a look in the home, as sentences. `signal` ends the programs that still run. */
 export async function report(home, signal) {
   const own = readChecks(home);
+  const setup = setupLeft(home);
   const [status, ahead, remotes, ...answers] = await Promise.all([
     run("git", ["status", "--porcelain", "--untracked-files=normal"], home, signal, true),
     // Compares with what Git last heard of the online copy. It does not go online.
@@ -112,7 +116,7 @@ export async function report(home, signal) {
   const unsaved = status.out.split("\n").filter(Boolean).length;
   const waiting = Number(ahead.out) || 0;
   return [
-    ...(filledIn(home) ? [] : [say("not_set_up")]),
+    ...(setup ? [say(setup)] : []),
     ...(unsaved ? [say("unsaved", { count: count(unsaved, "file") })] : []),
     ...(waiting ? [say("not_pushed", { count: count(waiting, "commit") })] : []),
     ...(!ahead.ok && remotes.out ? [say("not_linked")] : []),

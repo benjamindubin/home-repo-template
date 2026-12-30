@@ -23,17 +23,14 @@ for config in tsconfig.json tsconfig.mjs.json tsconfig.test.json; do
 done
 
 printf '%s\n' 'check: shell scripts'
-if have shfmt; then shfmt -d -i 2 -ci script/setup script/check script/check-semgrep script/test script/test-workers; fi
-if have shellcheck; then shellcheck script/setup script/check script/check-semgrep script/test script/test-workers; fi
+if have shfmt; then shfmt -d -i 2 -ci script/setup script/check script/scan-code script/test script/test-workers; fi
+if have shellcheck; then shellcheck script/setup script/check script/scan-code script/test script/test-workers; fi
 
 printf '%s\n' 'check: secrets'
 if have gitleaks; then gitleaks dir . --no-banner --redact --log-level warn; fi
 
 printf '%s\n' 'check: code security'
-# Semgrep leaves files in its temporary folder, so it gets one of its own.
-scratch=$(mktemp -d)
-trap 'rm -rf "$scratch"' EXIT
-TMPDIR=$scratch script/check-semgrep
+script/scan-code
 
 printf '%s\n' 'check: development packages'
 if have osv-scanner; then

@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.1.0] - 2026-12-29
 
 - A new home has a format check. When Pi has saved `AGENTS.md`, a skill, a hook or `.pi/settings.json` with a mistake that keeps it from loading, the agent gets a warning. It never stops an edit.
 - A setup that stops halfway no longer looks finished. `AGENTS.md` names the open steps, the startup report reminds you, and `/skill:set-up-home` goes on with them.

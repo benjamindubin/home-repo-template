@@ -61,13 +61,7 @@ function readChecks(home) {
       texts(commands) &&
       texts(folders) &&
       Array.isArray(checks) &&
-      checks.every(
-        (one) =>
-          texts([one?.name]) &&
-          words(one.command) &&
-          Boolean(one.command[0]) &&
-          (one.message === undefined || (typeof one.message === "string" && Boolean(one.message.trim()))),
-      );
+      checks.every((one) => texts([one?.name]) && words(one.command) && Boolean(one.command[0]));
     return valid ? { commands, folders, checks } : undefined;
   } catch {
     return undefined;
@@ -134,7 +128,8 @@ export async function report(home, signal) {
     ...(own?.checks ?? []).flatMap(({ name, message }, i) => {
       const { status: code } = answers[i];
       if (code === 0) return [];
-      return [(code === 1 && message) || say("check_failed", { name })];
+      const found = code === 1 && typeof message === "string" && message.trim();
+      return [found || say("check_failed", { name })];
     }),
   ];
 }

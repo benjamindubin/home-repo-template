@@ -136,11 +136,13 @@ test("a check that found something can say so in its own words", async (t) => {
       check("Stopped", ["sh", "-c", "kill -KILL $$"]),
       check("Absent", ["no-such-program-here"]),
       { name: "Plain", command: ["false"] },
+      { name: "Blank", command: ["false"], message: " " },
+      { name: "Number", command: ["false"], message: 5 },
     ],
   });
   assert.deepEqual(await report(home), [
     "Finder found something.",
-    ...["Broken", "Stopped", "Absent", "Plain"].map(
+    ...["Broken", "Stopped", "Absent", "Plain", "Blank", "Number"].map(
       (name) => `${name} did not answer as expected. Ask Pi to look into it.`,
     ),
   ]);
@@ -164,8 +166,6 @@ test("a checks file with the wrong shape is reported", async (t) => {
     "null",
     '{"commands":"git"}',
     '{"checks":[{"name":"","command":["true"]}]}',
-    '{"checks":[{"name":"A","command":["true"],"message":" "}]}',
-    '{"checks":[{"name":"A","command":["true"],"message":5}]}',
   ]) {
     await checks(t, home, wrong);
     const items = await report(home);

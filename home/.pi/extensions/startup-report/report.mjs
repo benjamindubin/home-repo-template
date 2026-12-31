@@ -15,11 +15,12 @@ const count = (number, one) => `${number} ${one}${number === 1 ? " is" : "s are"
 
 /**
  * Runs a program in the home. `keep` returns what it printed, and otherwise that is thrown away. The program gets a
- * process group of its own, so that `signal` ends whatever it started too.
- * @returns {Promise<{ ok: boolean, out: string }>}
+ * process group of its own, so that `signal` ends whatever it started too. `status` is its exit code, and null when it
+ * never started or was stopped.
+ * @returns {Promise<{ status: number | null, out: string }>}
  */
 function run(command, args, home, signal, keep = false) {
-  if (signal?.aborted) return Promise.resolve({ ok: false, out: "" });
+  if (signal?.aborted) return Promise.resolve({ status: null, out: "" });
   return new Promise((done) => {
     let out = "";
     const child = spawn(command, args, {
@@ -35,16 +36,16 @@ function run(command, args, home, signal, keep = false) {
         // It never started, or it has ended.
       }
     };
-    const end = (ok) => {
+    const end = (status) => {
       signal?.removeEventListener("abort", stop);
-      done({ ok, out });
+      done({ status, out });
     };
     signal?.addEventListener("abort", stop);
     child.stdout?.on("data", (chunk) => {
       out += chunk;
     });
-    child.on("error", () => end(false));
-    child.on("close", (status) => end(status === 0));
+    child.on("error", () => end(null));
+    child.on("close", (status) => end(status));
   });
 }
 
@@ -60,7 +61,13 @@ function readChecks(home) {
       texts(commands) &&
       texts(folders) &&
       Array.isArray(checks) &&
-      checks.every((one) => texts([one?.name]) && words(one.command) && Boolean(one.command[0]));
+      checks.every(
+        (one) =>
+          texts([one?.name]) &&
+          words(one.command) &&
+          Boolean(one.command[0]) &&
+          (one.message === undefined || (typeof one.message === "string" && Boolean(one.message.trim()))),
+      );
     return valid ? { commands, folders, checks } : undefined;
   } catch {
     return undefined;
@@ -119,11 +126,16 @@ export async function report(home, signal) {
     ...(setup ? [say(setup)] : []),
     ...(unsaved ? [say("unsaved", { count: count(unsaved, "file") })] : []),
     ...(waiting ? [say("not_pushed", { count: count(waiting, "commit") })] : []),
-    ...(!ahead.ok && remotes.out ? [say("not_linked")] : []),
+    ...(ahead.status !== 0 && remotes.out ? [say("not_linked")] : []),
     ...(own ? [] : [say("bad_checks")]),
     ...(own?.commands ?? []).filter((name) => !installed(name)).map((name) => say("no_command", { name })),
     ...(own?.folders ?? []).filter((name) => !isFolder(name, home)).map((name) => say("no_folder", { name })),
-    ...(own?.checks ?? []).filter((_, i) => !answers[i].ok).map(({ name }) => say("check_failed", { name })),
+    // Exit code 1 means that the check worked and found something. Any other fault is one of the check itself.
+    ...(own?.checks ?? []).flatMap(({ name, message }, i) => {
+      const { status: code } = answers[i];
+      if (code === 0) return [];
+      return [(code === 1 && message) || say("check_failed", { name })];
+    }),
   ];
 }
 

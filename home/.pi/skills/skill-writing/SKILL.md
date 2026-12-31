@@ -1,6 +1,6 @@
 ---
 name: skill-writing
-description: "Read before writing a new skill, or changing a skill's description, structure or SKILL.md. Holds the limits a skill has to keep, what makes a skill load at the right time, and where each file goes. Read writing-for-agents too, for the wording."
+description: "Read before writing a new skill, or changing a skill's description, structure or SKILL.md. Read writing-for-agents too."
 ---
 
 # Skill writing
@@ -23,11 +23,12 @@ Ask the person before you add a skill. Each description costs a little of every 
 
 ## The description
 
-The description alone decides whether an agent opens the skill. A "when to use" section in the body comes too late.
+The description alone decides whether an agent opens the skill. Every session reads all descriptions, so each word costs something every time. A "when to use" section in the body comes too late.
 
-- Write it as an instruction: "Read before…", "Load when…". Put the main use first.
-- Name the kinds of work, the files and the situations, one trigger for each.
-- Say what the skill is not for, where a similar task could set it off.
+- Name the moment that calls for the skill: "Read before…", "Load when…". One sentence is usually enough. Put the main use first.
+- Name the kinds of work, the files and the situations in a few words each.
+- Leave out what the skill holds and how it works. That belongs in the body.
+- Say what the skill is not for only where a similar task would set it off.
 
 ## The body
 

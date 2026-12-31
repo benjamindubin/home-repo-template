@@ -1,6 +1,6 @@
 ---
 name: writing-for-agents
-description: "Read before writing or changing text that an agent acts on: AGENTS.md, a skill, a prompt or a task for another agent. Holds what belongs on the page, how to word it, and what to cut. Not for text that only people read."
+description: "Read before writing or changing text that an agent acts on: AGENTS.md, a skill, a prompt or a task for another agent. Not for text that only people read."
 ---
 
 # Writing for agents

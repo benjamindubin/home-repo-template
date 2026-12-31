@@ -125,6 +125,29 @@ test("a missing program, a missing folder and a failed check are each named", as
   assert.doesNotMatch(items.join(" "), /secret-detail/);
 });
 
+test("a check that found something can say so in its own words", async (t) => {
+  const home = await madeHome(t);
+  const check = (name, command) => ({ name, command, message: `${name} found something.` });
+  await checks(t, home, {
+    checks: [
+      check("Quiet", ["true"]),
+      check("Finder", ["sh", "-c", "exit 1"]),
+      check("Broken", ["sh", "-c", "exit 2"]),
+      check("Stopped", ["sh", "-c", "kill -KILL $$"]),
+      check("Absent", ["no-such-program-here"]),
+      { name: "Plain", command: ["false"] },
+      { name: "Blank", command: ["false"], message: " " },
+      { name: "Number", command: ["false"], message: 5 },
+    ],
+  });
+  assert.deepEqual(await report(home), [
+    "Finder found something.",
+    ...["Broken", "Stopped", "Absent", "Plain", "Blank", "Number"].map(
+      (name) => `${name} did not answer as expected. Ask Pi to look into it.`,
+    ),
+  ]);
+});
+
 test("a broken checks file is reported, and the other checks still run", async (t) => {
   const home = await madeHome(t);
   await checks(t, home, "not json");

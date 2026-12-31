@@ -1,6 +1,6 @@
 ---
 name: hook-writing
-description: "Read before creating or changing a hook: code in .pi/extensions that runs by itself when something happens in a session, such as a stop before an edit or a check when Pi starts. Read it too before adding a check to the startup report. Holds what a hook may do, how it fails safely, and how to test it."
+description: "Read before creating or changing a hook, which is code in .pi/extensions that runs by itself, or adding a check to the startup report."
 ---
 
 # Hook writing
@@ -19,6 +19,7 @@ The startup report already runs when Pi starts here. To have it watch one more t
 
 - Pick the simplest list that shows the fault.
 - A command in `checks` runs at every start. It must only read, ask nothing, end by itself, and be quick. Its output is never shown.
+- When exit code 1 of the command means that it found something, add `"message"` with a sentence that says what, and what the person can do. The report shows it only for exit code 1. Without it, the report says that the check did not answer as expected.
 - Give `name` the word the person uses, such as "Work mail". Put no password, key or client's name in the file.
 - Tell the person what you added. For a command that goes online, ask first.
 

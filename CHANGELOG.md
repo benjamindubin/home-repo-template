@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.0] - 2026-12-30
+
+- A check in the startup report can have a `message`. The report shows it when the check found something, which it says with exit code 1. When the check itself fails, the report still says that it did not answer as expected.
+- `skill-writing` teaches short descriptions, because every session reads them all. The descriptions of `skill-writing`, `writing-for-agents` and `hook-writing` are shorter.
+
 ## [1.1.0] - 2026-12-29
 
 - A new home has a format check. When Pi has saved `AGENTS.md`, a skill, a hook or `.pi/settings.json` with a mistake that keeps it from loading, the agent gets a warning. It never stops an edit.

@@ -26,7 +26,9 @@ The startup report always checks these, and never goes online for them:
 |---|---|---|
 | `commands` | A program's name | No folder on your `PATH` holds it |
 | `folders` | A path: full, from `~/`, or from the top of the home | It does not exist, is not a folder, or Pi cannot open it |
-| `checks` | `name`, what the report calls it, and `command`, a list with a program and its arguments | The command cannot start, or ends with an exit code other than 0 |
+| `checks` | `name`, what the report calls it, `command`, a list with a program and its arguments, and optionally `message` | The command cannot start, or ends with an exit code other than 0 |
+
+`message` is the sentence that the report shows when the command ends with exit code 1, which means that the check worked and found something. For every other fault, and without a `message`, the report says that the check did not answer as expected.
 
 Commands run in the home without a shell, all at the same time. Their output is never shown. They have no time limit. You can work while they run, and the report appears when the last one ends. Closing the session stops them and anything they started. A file that does not follow this format is reported.
 

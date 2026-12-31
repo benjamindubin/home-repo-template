@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.2.0] - 2026-12-30
 
 - A check in the startup report can have a `message`. The report shows it when the check found something, which it says with exit code 1. When the check itself fails, the report still says that it did not answer as expected.
 - `skill-writing` teaches short descriptions, because every session reads them all. The descriptions of `skill-writing`, `writing-for-agents` and `hook-writing` are shorter.
